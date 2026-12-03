@@ -1481,6 +1481,7 @@
     </span>
   </div>
   <button type="button" class="save" onclick="saveCurrent()">저장</button>
+  <button type="button" id="spellToggleBtn" title="입력칸의 빨간 밑줄(맞춤법 표시)을 켜고 끕니다">맞춤법 밑줄: 끔</button>
   <button type="button" onclick="resetCurrent()">초기화</button>
   <button type="button" class="primary" onclick="window.print()">인쇄 / PDF저장</button>
 </div>
@@ -4364,7 +4365,48 @@ function initMainTabs() {
    에서만 실행해야 합니다 - 숨겨진(display:none) 상태에서 실행하면
    전부 0으로 측정되고, 그 값이 인라인 스타일로 굳어버려서 나중에
    다시 계산해도 표가 찌그러진 채로 남기 때문입니다. */
+/* ── 입력칸 빨간 밑줄(맞춤법 표시) 켜기/끄기 ────────────────────────
+   기본은 끔입니다. 툴바의 "맞춤법 밑줄" 버튼으로 바꾸면 이 브라우저에
+   기억됩니다. (인쇄/PDF에는 원래 밑줄이 나오지 않습니다.) */
+const SPELL_KEY = 'taxInvoiceRequestForm_spellcheck_on';
+let spellcheckOn = false;
+try { spellcheckOn = localStorage.getItem(SPELL_KEY) === '1'; } catch (e) {}
+
+function applySpellcheck(root) {
+  (root || document).querySelectorAll('input[type="text"], textarea, [contenteditable="true"]').forEach(function(el) {
+    el.spellcheck = spellcheckOn;
+  });
+}
+
+function initSpellcheckToggle() {
+  const btn = document.getElementById('spellToggleBtn');
+  function refresh() {
+    if (btn) btn.textContent = '맞춤법 밑줄: ' + (spellcheckOn ? '켬' : '끔');
+    applySpellcheck(document);
+  }
+  if (btn) {
+    btn.addEventListener('click', function() {
+      spellcheckOn = !spellcheckOn;
+      try { localStorage.setItem(SPELL_KEY, spellcheckOn ? '1' : '0'); } catch (e) {}
+      refresh();
+    });
+  }
+  // 나중에 추가되는 행(지출결의서 줄 추가 등)의 입력칸에도 같은 설정을 적용
+  new MutationObserver(function(muts) {
+    muts.forEach(function(m) {
+      m.addedNodes.forEach(function(n) {
+        if (n.nodeType === 1) {
+          if (n.matches && n.matches('input[type="text"], textarea, [contenteditable="true"]')) n.spellcheck = spellcheckOn;
+          applySpellcheck(n);
+        }
+      });
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+  refresh();
+}
+
 function initAppAfterUnlock() {
+  initSpellcheckToggle();
   loadAllTableColWidths();
   initAutoGrow();
   initProjectInfoNoEnter();
