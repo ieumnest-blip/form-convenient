@@ -416,6 +416,62 @@
     font-weight: 700;
   }
 
+  /* 입금예정일 칸: 글자를 드래그해 골라서 빨간 밑줄을 넣을 수 있는 칸 */
+  .rich-cell {
+    display: block;
+    width: 100%;
+    min-height: 39px;
+    box-sizing: border-box;
+    text-align: left;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.4;
+    padding: 9px 9px;
+    outline: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    color: #7030a0;
+    font-weight: 700;
+  }
+
+  .rich-cell:focus {
+    background: #fffbe0;
+  }
+
+  .rich-cell:empty::before {
+    content: attr(data-placeholder);
+    color: #777;
+    font-weight: 400;
+  }
+
+  .rich-cell u {
+    text-decoration: underline;
+    text-decoration-color: #e60000;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  .rich-underline-btn {
+    position: absolute;
+    z-index: 50;
+    display: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: #e60000;
+    border: 1px solid #e60000;
+    border-radius: 4px;
+    padding: 3px 9px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+  }
+
+  @media print {
+    .rich-underline-btn { display: none !important; }
+  }
+
   /* 진행현황 */
   .progress-inner-table th {
     height: 39px;
@@ -1328,9 +1384,109 @@
     color: #fff;
   }
 
+  /* "오늘 날짜" 말풍선 위쪽: 금액 합계 계산 말풍선과 계산 창 */
+  .today-bubble.sum {
+    top: -38px;
+  }
+
+  .sum-panel {
+    position: absolute;
+    right: 0;
+    top: -38px;
+    width: 280px;
+    box-sizing: border-box;
+    background: #fff;
+    border: 2px solid #e60000;
+    border-radius: 6px;
+    padding: 10px 12px 12px;
+    z-index: 60;
+    display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    font-family: inherit;
+    font-size: 12px;
+    color: #222;
+  }
+
+  .sum-panel.open { display: block; }
+
+  .sum-panel .sum-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    color: #e60000;
+    margin-bottom: 6px;
+  }
+
+  .sum-panel .sum-close {
+    border: none;
+    background: transparent;
+    color: #555;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  .sum-panel textarea.sum-input {
+    display: block;
+    width: 100%;
+    min-height: 110px;
+    height: 110px !important;
+    text-align: right;
+    border: 1px solid #aaa;
+    border-radius: 4px;
+    background: #fff;
+    padding: 6px 8px;
+    font-size: 13px;
+    overflow: auto;
+  }
+
+  .sum-panel textarea.sum-input:focus { background: #fffbe0; }
+
+  .sum-panel .sum-result {
+    margin: 8px 0 2px;
+    text-align: right;
+    font-size: 14px;
+    font-weight: 700;
+    color: #7030a0;
+  }
+
+  .sum-panel .sum-note {
+    text-align: right;
+    min-height: 15px;
+    font-size: 11px;
+    color: #c00000;
+  }
+
+  .sum-panel .sum-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .sum-panel .sum-actions button {
+    flex: 1;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: #e60000;
+    border: 1px solid #e60000;
+    border-radius: 4px;
+    padding: 6px 4px;
+    cursor: pointer;
+  }
+
+  .sum-panel .sum-actions button.alt {
+    color: #e60000;
+    background: #fff;
+  }
+
   @media print {
     .move-to-prior-btn,
-    .today-bubble {
+    .today-bubble,
+    .sum-panel {
       display: none !important;
     }
   }
@@ -1705,6 +1861,17 @@
   </div>
 
   <div class="request-box" style="position: relative;">
+    <button type="button" class="today-bubble sum" id="sumBubble" title="여러 금액을 적어서 합계를 계산합니다">합계 계산</button>
+    <div class="sum-panel" id="sumPanel">
+      <div class="sum-head"><span>금액 합계 계산</span><button type="button" class="sum-close" id="sumClose" title="닫기">✕</button></div>
+      <textarea class="sum-input" id="sumInput" placeholder="한 줄에 금액 하나씩 적으세요&#10;예) 70,718,000&#10;     141,436,000&#10;     1000000+500000 (수식도 됩니다)"></textarea>
+      <div class="sum-result" id="sumResult">합계: 0원</div>
+      <div class="sum-note" id="sumNote"></div>
+      <div class="sum-actions">
+        <button type="button" id="sumToSupply">공급가액에 넣기</button>
+        <button type="button" class="alt" id="sumToTotal">합계에 넣기</button>
+      </div>
+    </div>
     <button type="button" class="today-bubble" id="todayDateBubble" title="누르면 발행일에 오늘 날짜가 입력됩니다">오늘 날짜</button>
     <span class="box-frame-bar top"></span>
     <span class="box-frame-bar bottom"></span>
@@ -1748,8 +1915,8 @@
       <tr class="payment-row">
         <th class="label-col">입금예정일</th>
         <td colspan="4">
-          <textarea class="left auto-grow" rows="1" data-field="paymentDate"
-            placeholder="예) 세금계산서 발행되면 입금해주기로 함"></textarea>
+          <div class="rich-cell" contenteditable="true" data-rich="1" data-field="paymentDate"
+            data-placeholder="예) 세금계산서 발행되면 입금해주기로 함"></div>
         </td>
       </tr>
     </table>
@@ -3098,6 +3265,8 @@ function collectFormData() {
   document.querySelectorAll('[data-field]').forEach(function(el) {
     if (el.type === 'checkbox') {
       data[el.dataset.field] = el.checked;
+    } else if (el.dataset.rich) {
+      data[el.dataset.field] = getRichHtml(el);
     } else if (el.isContentEditable) {
       data[el.dataset.field] = el.textContent;
     } else {
@@ -3113,6 +3282,8 @@ function restoreFormData(data) {
     if (!(key in data)) return;
     if (el.type === 'checkbox') {
       el.checked = !!data[key];
+    } else if (el.dataset.rich) {
+      setRichHtml(el, data[key]);
     } else if (el.isContentEditable) {
       el.textContent = data[key];
     } else {
@@ -3483,6 +3654,8 @@ function resetForm() {
     delete el.dataset.touched;
     autoGrow(el);
   });
+
+  document.querySelectorAll('[data-rich]').forEach(function(el) { el.innerHTML = ''; });
 
   const supplier = document.querySelector('[data-field="supplierName"]');
   if (supplier) supplier.value = '(주)에타솔라';
@@ -4365,6 +4538,150 @@ function initMainTabs() {
    에서만 실행해야 합니다 - 숨겨진(display:none) 상태에서 실행하면
    전부 0으로 측정되고, 그 값이 인라인 스타일로 굳어버려서 나중에
    다시 계산해도 표가 찌그러진 채로 남기 때문입니다. */
+/* ── 금액 합계 계산 창 ───────────────────────────────────────────────
+   한 줄에 금액 하나씩(수식 가능) 적으면 합계를 바로 보여주고,
+   "공급가액에 넣기" / "합계에 넣기"로 발행 신청 정보에 채워 넣습니다. */
+function initSumCalculator() {
+  const bubble = document.getElementById('sumBubble');
+  const panel = document.getElementById('sumPanel');
+  const input = document.getElementById('sumInput');
+  const result = document.getElementById('sumResult');
+  const note = document.getElementById('sumNote');
+  if (!bubble || !panel || !input) return;
+
+  let sum = 0;
+
+  function calc() {
+    sum = 0;
+    let bad = 0;
+    input.value.split('\n').forEach(function(line) {
+      const expr = line.replace(/,/g, '').replace(/원/g, '').replace(/\s+/g, '');
+      if (!expr) return;
+      if (!/^[0-9+\-*/().]+$/.test(expr)) { bad++; return; }
+      try {
+        const v = Function('"use strict"; return (' + expr + ')')();
+        if (typeof v === 'number' && Number.isFinite(v)) sum += v; else bad++;
+      } catch (e) { bad++; }
+    });
+    sum = Math.round(sum);
+    result.textContent = '합계: ' + fmt(sum) + '원';
+    note.textContent = bad ? ('계산할 수 없는 줄이 ' + bad + '개 있어 제외했습니다.') : '';
+  }
+
+  function fillField(field) {
+    const el = document.querySelector('[data-field="' + field + '"]');
+    if (!el) return;
+    calc();
+    el.value = fmt(sum);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.value = fmt(sum);
+    panel.classList.remove('open');
+    showStatus('합계 ' + fmt(sum) + '원을 입력했습니다.');
+  }
+
+  bubble.addEventListener('click', function() {
+    panel.classList.toggle('open');
+    if (panel.classList.contains('open')) input.focus();
+  });
+  document.getElementById('sumClose').addEventListener('click', function() {
+    panel.classList.remove('open');
+  });
+  input.addEventListener('input', calc);
+  document.getElementById('sumToSupply').addEventListener('click', function() { fillField('requestSupply'); });
+  document.getElementById('sumToTotal').addEventListener('click', function() { fillField('requestTotal'); });
+  calc();
+}
+
+/* ── 입금예정일 칸: 고른 글자에 빨간 밑줄 ──────────────────────────
+   글자를 드래그해서 고르면 "밑줄" 버튼이 나타나고, 누르면(또는 Ctrl+U)
+   밑줄이 들어갑니다. 밑줄 친 글자를 다시 골라 누르면 밑줄이 빠집니다.
+   저장할 때는 <u> 표시만 남기고 나머지는 글자로 저장합니다. */
+const RICH_MARK = '<!--rich-->';
+
+function escapeHtml(t) {
+  return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function getRichHtml(el) {
+  const out = [];
+  (function walk(node, underlined) {
+    node.childNodes.forEach(function(n) {
+      if (n.nodeType === 3) {
+        const t = escapeHtml(n.nodeValue);
+        out.push(underlined && t ? '<u>' + t + '</u>' : t);
+      } else if (n.nodeType === 1) {
+        if (n.tagName === 'BR') { out.push('\n'); return; }
+        const u = underlined || n.tagName === 'U' ||
+          /underline/.test(n.style && n.style.textDecorationLine || '');
+        const isBlock = n.tagName === 'DIV' || n.tagName === 'P';
+        if (isBlock && out.length && out[out.length - 1] !== '\n') out.push('\n');
+        walk(n, u);
+      }
+    });
+  })(el, false);
+  const html = out.join('').replace(/<\/u><u>/g, '').replace(/\n+$/, '');
+  return html === '' ? '' : RICH_MARK + html;
+}
+
+function setRichHtml(el, value) {
+  value = value || '';
+  if (value.indexOf(RICH_MARK) === 0) {
+    el.innerHTML = value.slice(RICH_MARK.length);   // 직접 만든 <u>와 글자만 들어 있음
+  } else {
+    el.textContent = value;                            // 예전에 저장된 일반 글자
+  }
+}
+
+function initRichCells() {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'rich-underline-btn';
+  btn.textContent = 'U 밑줄';
+  document.body.appendChild(btn);
+
+  let activeCell = null;
+
+  function updateButton() {
+    const sel = window.getSelection();
+    if (!activeCell || !sel.rangeCount || sel.isCollapsed ||
+        !activeCell.contains(sel.anchorNode) || !activeCell.contains(sel.focusNode)) {
+      btn.style.display = 'none';
+      return;
+    }
+    const r = sel.getRangeAt(0).getBoundingClientRect();
+    btn.style.display = 'block';
+    btn.style.left = (window.scrollX + r.left) + 'px';
+    btn.style.top = (window.scrollY + r.top - btn.offsetHeight - 6) + 'px';
+  }
+
+  btn.addEventListener('mousedown', function(e) { e.preventDefault(); });
+  btn.addEventListener('click', function() {
+    document.execCommand('underline');
+    updateButton();
+  });
+
+  document.querySelectorAll('[data-rich]').forEach(function(el) {
+    el.addEventListener('focus', function() { activeCell = el; });
+    el.addEventListener('mouseup', function() { setTimeout(updateButton, 0); });
+    el.addEventListener('keyup', function() { updateButton(); });
+    el.addEventListener('blur', function() { setTimeout(function() {
+      if (document.activeElement !== el) btn.style.display = 'none';
+    }, 0); });
+    // Enter는 줄바꿈, 붙여넣기는 글자만 (서식 없이)
+    el.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.execCommand('insertLineBreak');
+      }
+    });
+    el.addEventListener('paste', function(e) {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, text);
+    });
+  });
+}
+
 /* ── 입력칸 빨간 밑줄(맞춤법 표시) 켜기/끄기 ────────────────────────
    기본은 끔입니다. 툴바의 "맞춤법 밑줄" 버튼으로 바꾸면 이 브라우저에
    기억됩니다. (인쇄/PDF에는 원래 밑줄이 나오지 않습니다.) */
@@ -4374,6 +4691,7 @@ try { spellcheckOn = localStorage.getItem(SPELL_KEY) === '1'; } catch (e) {}
 
 function applySpellcheck(root) {
   (root || document).querySelectorAll('input[type="text"], textarea, [contenteditable="true"]').forEach(function(el) {
+    if (el.classList.contains('editable-label')) return;
     el.spellcheck = spellcheckOn;
   });
 }
@@ -4407,6 +4725,8 @@ function initSpellcheckToggle() {
 
 function initAppAfterUnlock() {
   initSpellcheckToggle();
+  initRichCells();
+  initSumCalculator();
   loadAllTableColWidths();
   initAutoGrow();
   initProjectInfoNoEnter();
