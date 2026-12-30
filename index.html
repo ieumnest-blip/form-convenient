@@ -1435,14 +1435,13 @@
     display: block;
     width: 100%;
     min-height: 80px;
-    height: 80px !important;
     text-align: right;
     border: 1px solid #aaa;
     border-radius: 4px;
     background: #fff;
     padding: 6px 8px;
     font-size: 13px;
-    overflow: auto;
+    overflow: hidden;
   }
 
   .sum-panel textarea.sum-input:focus { background: #fffbe0; }
@@ -2199,7 +2198,8 @@ function fmt(n) {
 function autoGrow(el) {
   if (!el) return;
   el.style.height = 'auto';
-  el.style.height = Math.max(el.scrollHeight, 39) + 'px';
+  // 테두리가 있는 칸은 테두리 두께만큼 더해야 글자가 잘리지 않습니다.
+  el.style.height = Math.max(el.scrollHeight + el.offsetHeight - el.clientHeight, 39) + 'px';
 }
 
 function autoGrowAll() {
@@ -4571,6 +4571,16 @@ function initSumCalculator() {
     note.textContent = bad ? ('계산할 수 없는 줄이 ' + bad + '개 있어 제외했습니다.') : '';
   }
 
+  // 줄이 늘면 입력칸이 스크롤 없이 길어지고, 창은 아래쪽이 고정되어 위로 자랍니다.
+  // 페이지 맨 위에 닿으면 그때부터는 아래로 늘어나 잘리지 않게 합니다.
+  function fitPanel() {
+    if (!panel.classList.contains('open')) return;
+    panel.style.bottom = '';
+    autoGrow(input);
+    const over = 8 - (panel.getBoundingClientRect().top + window.scrollY);
+    if (over > 0) panel.style.bottom = 'calc(100% + 44px - ' + Math.ceil(over) + 'px)';
+  }
+
   function fillField(field) {
     const el = document.querySelector('[data-field="' + field + '"]');
     if (!el) return;
@@ -4589,13 +4599,14 @@ function initSumCalculator() {
       panel.style.left = '';
       const over = panel.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
       if (over > 0) panel.style.left = 'calc(100% + 14px - ' + Math.ceil(over) + 'px)';
+      fitPanel();
       input.focus();
     }
   });
   document.getElementById('sumClose').addEventListener('click', function() {
     panel.classList.remove('open');
   });
-  input.addEventListener('input', calc);
+  input.addEventListener('input', function() { calc(); fitPanel(); });
   document.getElementById('sumToSupply').addEventListener('click', function() { fillField('requestSupply'); });
   document.getElementById('sumToTotal').addEventListener('click', function() { fillField('requestTotal'); });
   calc();
