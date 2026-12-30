@@ -1389,11 +1389,14 @@
     top: -38px;
   }
 
+  .today-bubble { user-select: none; }
+
+  /* 계산 창은 표 오른쪽 바깥, 합계 계산 버튼 "위쪽"으로 열려서 표를 가리지 않습니다 */
   .sum-panel {
     position: absolute;
-    right: 0;
-    top: -38px;
-    width: 280px;
+    left: calc(100% + 14px);
+    bottom: calc(100% + 44px);
+    width: 240px;
     box-sizing: border-box;
     background: #fff;
     border: 2px solid #e60000;
@@ -1431,8 +1434,8 @@
   .sum-panel textarea.sum-input {
     display: block;
     width: 100%;
-    min-height: 110px;
-    height: 110px !important;
+    min-height: 80px;
+    height: 80px !important;
     text-align: right;
     border: 1px solid #aaa;
     border-radius: 4px;
@@ -4581,7 +4584,13 @@ function initSumCalculator() {
 
   bubble.addEventListener('click', function() {
     panel.classList.toggle('open');
-    if (panel.classList.contains('open')) input.focus();
+    if (panel.classList.contains('open')) {
+      // 화면 오른쪽이 모자라면 창이 잘리지 않게 왼쪽으로 조금 당깁니다.
+      panel.style.left = '';
+      const over = panel.getBoundingClientRect().right - (document.documentElement.clientWidth - 8);
+      if (over > 0) panel.style.left = 'calc(100% + 14px - ' + Math.ceil(over) + 'px)';
+      input.focus();
+    }
   });
   document.getElementById('sumClose').addEventListener('click', function() {
     panel.classList.remove('open');
